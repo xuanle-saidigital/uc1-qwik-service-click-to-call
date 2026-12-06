@@ -195,7 +195,7 @@
       font-weight: 600;
       text-decoration: none;
       padding: 12px 18px;
-      border-radius: 8px;
+      border-radius: 999px;
       border: none;
       cursor: pointer;
       font-size: 0.98rem;
@@ -205,10 +205,148 @@
       background-color: var(--accent-hover);
     }
 
+    .prefer-chat-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background-color: #111827;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      margin-top: 10px;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.16);
+    }
+
+    .prefer-chat-btn:hover {
+      background-color: #1f2937;
+    }
+
     .call-note {
       margin-top: 10px;
       font-size: 0.82rem;
       color: var(--muted);
+    }
+
+    .chat-feedback {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--primary-dark);
+      min-height: 18px;
+    }
+
+    .chat-drawer {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 88px;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(9, 50, 86, 0.2);
+      z-index: 45;
+      overflow: hidden;
+    }
+
+    .chat-drawer.open {
+      display: block;
+    }
+
+    .chat-drawer-header {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .chat-drawer-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .chat-drawer-body {
+      padding: 14px;
+      font-size: 0.88rem;
+    }
+
+    .chat-drawer-tip {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .chat-messages {
+      height: 210px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-item {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      max-width: 90%;
+      word-break: break-word;
+    }
+
+    .msg-bot {
+      background: #eef4fa;
+      color: #0f172a;
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: #0f4c81;
+      color: #ffffff;
+      align-self: flex-end;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .chat-form button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     section {
@@ -470,6 +608,11 @@
           <button id="launch-call-btn" class="cta-btn" type="button" onclick="triggerCognigyCall()">
             Start Voice Call with Ruby
           </button>
+          <button id="prefer-chat-btn" class="prefer-chat-btn" type="button" onclick="openChatbox()">
+            <span aria-hidden="true">💬</span>
+            <span>Prefer to chat? Open chat</span>
+          </button>
+          <p id="chatbox-status" class="chat-feedback" role="status" aria-live="polite"></p>
           <p class="call-note">
             Allow microphone access when prompted. Supports English and Vietnamese voice input.
           </p>
@@ -631,6 +774,25 @@
     </section>
   </main>
 
+  <div id="qwik-chat-drawer" class="chat-drawer" aria-label="Chat with Ruby">
+    <div class="chat-drawer-header">
+      <span>AI Ruby - Qwik Service</span>
+      <button type="button" class="chat-drawer-close" onclick="toggleChatDrawer(false)" aria-label="Close chat">&times;</button>
+    </div>
+    <div class="chat-drawer-body">
+      <p class="chat-drawer-tip">
+        Fallback chat window when Cognigy Webchat toggle is not yet mounted.
+      </p>
+      <div id="qwik-chat-messages" class="chat-messages">
+        <div class="msg-item msg-bot">Hi! How can I help with your Qwik Service appointment today?</div>
+      </div>
+      <form class="chat-form" onsubmit="handleChatSubmit(event)">
+        <input id="qwik-chat-input" type="text" placeholder="Type something..." autocomplete="off" />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  </div>
+
   <footer>
     <div class="container">
       <div class="footer-grid">
@@ -659,9 +821,14 @@
   </footer>
 
   <script>
+    const COGNIGY_WEBCHAT_ENDPOINT =
+      "https://cognigy-endpoint-jp1.nicecxone.com/36bfa4f2b727c56a94d275970714d01aee830b3d5ce414251e47f606d0097385";
+    const COGNIGY_VOICE_WIDGET_ENDPOINT =
+      "https://cognigy-endpoint-jp1.nicecxone.com/1073784c489bedb02f7e02dbfb00ab146846afbe9c9959e80eaa9b1c5e7fda5a";
+
     function triggerCognigyCall() {
       const cognigyTrigger = document.querySelector(
-        "[data-cognigy-click-to-call], .cognigy-webchat-toggle, #cognigy-webchat-widget button, web-rtc-widget, .web-rtc-widget button, button[aria-label*='call' i], button[aria-label*='voice' i]"
+        "[data-cognigy-click-to-call], web-rtc-widget, .web-rtc-widget button, button[aria-label*='call' i], button[aria-label*='voice' i]"
       );
       if (cognigyTrigger) {
         cognigyTrigger.click();
@@ -669,15 +836,95 @@
         alert("Voice widget is loading. Please use the Cognigy Click-to-Call widget on the page and allow microphone access.");
       }
     }
+
+    function toggleChatDrawer(forceOpen) {
+      const drawer = document.getElementById("qwik-chat-drawer");
+      if (!drawer) return;
+      const open = typeof forceOpen === "boolean" ? forceOpen : !drawer.classList.contains("open");
+      drawer.classList.toggle("open", open);
+      if (open) {
+        const inputEl = document.getElementById("qwik-chat-input");
+        if (inputEl) inputEl.focus();
+      }
+    }
+
+    function findCognigyWebchatToggle() {
+      const allButtons = Array.from(document.querySelectorAll("button"));
+      for (const btn of allButtons) {
+        if (
+          btn.id === "prefer-chat-btn" ||
+          btn.id === "launch-call-btn" ||
+          btn.closest("#qwik-chat-drawer") ||
+          btn.closest(".call-panel") ||
+          btn.closest("header") ||
+          btn.closest("footer")
+        ) {
+          continue;
+        }
+        const rect = btn.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          return btn;
+        }
+      }
+      return null;
+    }
+
+    function openChatbox() {
+      const statusEl = document.getElementById("chatbox-status");
+      const inst = window.__qwikWebchatInstance || window.cognigyWebchat;
+
+      if (inst && typeof inst.open === "function") {
+        toggleChatDrawer(false);
+        inst.open();
+        if (statusEl) statusEl.textContent = "Opened Cognigy Webchat.";
+        return;
+      }
+
+      const nativeChatBtn = findCognigyWebchatToggle();
+      if (nativeChatBtn) {
+        toggleChatDrawer(false);
+        nativeChatBtn.click();
+        if (statusEl) statusEl.textContent = "Opening Cognigy Webchat...";
+        return;
+      }
+
+      toggleChatDrawer(true);
+      if (statusEl) {
+        statusEl.textContent = "Opened chat window.";
+      }
+    }
+
+    function appendChatMessage(text, sender) {
+      const box = document.getElementById("qwik-chat-messages");
+      if (!box) return;
+      const item = document.createElement("div");
+      item.className = "msg-item " + (sender === "user" ? "msg-user" : "msg-bot");
+      item.textContent = text;
+      box.appendChild(item);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function handleChatSubmit(event) {
+      event.preventDefault();
+      const inputEl = document.getElementById("qwik-chat-input");
+      if (!inputEl) return;
+      const msg = inputEl.value.trim();
+      if (!msg) return;
+
+      appendChatMessage(msg, "user");
+      inputEl.value = "";
+      appendChatMessage("Tip: Use the Cognigy Webchat bubble or button to chat live with Ruby.", "bot");
+    }
   </script>
 
-  <script src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"></script>
-  <script>
-    addEventListener("load", (event) => {
-      if (window.initWebRTCWidget) {
-        window.initWebRTCWidget("https://cognigy-endpoint-jp1.nicecxone.com/1073784c489bedb02f7e02dbfb00ab146846afbe9c9959e80eaa9b1c5e7fda5a");
-      }
-    });
-  </script>
+  <script
+    src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"
+    onload="if (window.initWebRTCWidget) { window.initWebRTCWidget(COGNIGY_VOICE_WIDGET_ENDPOINT); }"
+  ></script>
+
+  <script
+    src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"
+    onload="if (typeof initWebchat === 'function') { initWebchat(COGNIGY_WEBCHAT_ENDPOINT).then(function(wc){ window.__qwikWebchatInstance = wc; }).catch(function(){}); }"
+  ></script>
 </body>
 </html>
