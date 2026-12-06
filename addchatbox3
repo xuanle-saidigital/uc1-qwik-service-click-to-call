@@ -240,6 +240,115 @@
       min-height: 18px;
     }
 
+    .chat-drawer {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 88px;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(9, 50, 86, 0.2);
+      z-index: 45;
+      overflow: hidden;
+    }
+
+    .chat-drawer.open {
+      display: block;
+    }
+
+    .chat-drawer-header {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .chat-drawer-close {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .chat-drawer-body {
+      padding: 14px;
+      font-size: 0.88rem;
+    }
+
+    .chat-drawer-tip {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    .chat-messages {
+      height: 210px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .msg-item {
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      max-width: 90%;
+      word-break: break-word;
+    }
+
+    .msg-bot {
+      background: #eef4fa;
+      color: #0f172a;
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: #0f4c81;
+      color: #ffffff;
+      align-self: flex-end;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chat-form input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+    }
+
+    .chat-form button {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     section {
       padding: 28px 0;
     }
@@ -499,7 +608,7 @@
           <button id="launch-call-btn" class="cta-btn" type="button" onclick="triggerCognigyCall()">
             Start Voice Call with Ruby
           </button>
-          <button id="prefer-chat-btn" class="prefer-chat-btn" type="button" onclick="openCognigyChatbox()">
+          <button id="prefer-chat-btn" class="prefer-chat-btn" type="button" onclick="openChatbox()">
             <span aria-hidden="true">💬</span>
             <span>Prefer to chat? Open chat</span>
           </button>
@@ -514,236 +623,4 @@
     <section id="how">
       <h2 class="section-title">How booking &amp; management work</h2>
       <p class="section-desc">
-        For security, your session verifies identity with ANI, license plate, and postal code before
-        accessing or updating appointment records.
-      </p>
-      <div class="steps-grid">
-        <div class="card">
-          <span class="step-badge">Step 1</span>
-          <h3>Verify identity</h3>
-          <p>Provide your vehicle license plate number and postal code alongside your session ANI.</p>
-        </div>
-        <div class="card">
-          <span class="step-badge">Step 2</span>
-          <h3>Select center &amp; date</h3>
-          <p>Choose your service type, region (DE, US, or AU), specific service center, and preferred date.</p>
-        </div>
-        <div class="card">
-          <span class="step-badge">Step 3</span>
-          <h3>Pick an open slot</h3>
-          <p>Review available time slots returned for your chosen center and date, then confirm your slot.</p>
-        </div>
-        <div class="card">
-          <span class="step-badge">Step 4</span>
-          <h3>Manage &amp; confirm</h3>
-          <p>Check status, reschedule, or complete cancellation confirmation via xApp and email updates.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="policy">
-      <h2 class="section-title">Service &amp; inspection at a glance</h2>
-      <p class="section-desc">Key rules for vehicle servicing and government-mandated safety inspections.</p>
-      <div class="cards-grid">
-        <div class="card">
-          <div class="metric">12 months</div>
-          <h3>Inspection cycle</h3>
-          <p>Most vehicles require a government-mandated safety inspection every 12 months at a certified station.</p>
-        </div>
-        <div class="card">
-          <div class="metric">15 days</div>
-          <h3>Reinspection window</h3>
-          <p>If a vehicle fails inspection, defects must be repaired and reinspected within 15 days.</p>
-        </div>
-        <div class="card">
-          <div class="metric">DE · US · AU</div>
-          <h3>Supported regions</h3>
-          <p>Book and manage service or certified inspection appointments across supported regions.</p>
-        </div>
-        <div class="card">
-          <div class="metric">xApp + Email</div>
-          <h3>Interactive flow</h3>
-          <p>Use xApp during calls for guided actions alongside confirmation emails on booking changes.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="faq">
-      <h2 class="section-title">Frequently asked questions</h2>
-      <p class="section-desc">You can also ask Ruby any of these questions during a voice call.</p>
-      <div class="faq-list">
-        <details>
-          <summary>How do I book a service or safety inspection appointment?</summary>
-          <p>
-            Start a call and state what you need. After identity verification, Ruby helps you pick
-            the service type, region (DE, US, or AU), service center (or certified inspection center),
-            date, and available time slot.
-          </p>
-        </details>
-        <details>
-          <summary>How do government-mandated vehicle safety inspections work?</summary>
-          <p>
-            Most vehicles require inspection once every 12 months by a certified inspector at an
-            official or certified inspection center. Passing issues a windshield sticker; if it fails,
-            repairs and reinspection are required within 15 days. Inspection is separate from vehicle
-            registration, and some localities also check emissions.
-          </p>
-        </details>
-        <details>
-          <summary>Can I reschedule or cancel an existing appointment?</summary>
-          <p>
-            Yes. Once verified, you can check your scheduled appointments, move an active booking to
-            a new date and time slot, or cancel it (including interactive confirmation in xApp).
-          </p>
-        </details>
-        <details>
-          <summary>What should I know about loaner vehicles, arrival time, and confirmation emails?</summary>
-          <p>
-            Ask Ruby during your call for Qwik Service policies on loaner vehicle availability,
-            recommended arrival times before your slot, confirmation email delivery, and changing
-            service locations.
-          </p>
-        </details>
-      </div>
-    </section>
-
-    <section id="guide">
-      <div class="guide-box" aria-label="Guide for capstone evaluators">
-        <span class="guide-tag">Evaluator Test Guide</span>
-        <h2 class="section-title">For evaluators: test guide</h2>
-        <p class="section-desc">
-          Qwik Service is a fictional automotive service brand created for the Cognigy.AI Capstone
-          evaluation (Automated Voice Scheduling &amp; Safety Inspection).
-        </p>
-
-        <div class="guide-grid">
-          <div>
-            <h3>1. Test identity &amp; configuration (ID&amp;V)</h3>
-            <table>
-              <tbody>
-                <tr>
-                  <th>Session ANI</th>
-                  <td><code>+61412345678</code><br /><span class="small-note">Verify against your flow's configured ANI / test data.</span></td>
-                </tr>
-                <tr>
-                  <th>License plate</th>
-                  <td><code>HAM-9001</code></td>
-                </tr>
-                <tr>
-                  <th>Postal code</th>
-                  <td><code>60601</code></td>
-                </tr>
-                <tr>
-                  <th>Supported regions</th>
-                  <td><code>DE</code>, <code>US</code>, <code>AU</code></td>
-                </tr>
-                <tr>
-                  <th>Languages</th>
-                  <td>English (<code>en-US</code>) &amp; Vietnamese (<code>vi-VN</code>)</td>
-                </tr>
-              </tbody>
-            </table>
-            <p class="small-note">
-              Allow microphone permission in your browser and explore the xApp when prompted during the call.
-            </p>
-          </div>
-
-          <div>
-            <h3>2. Scenarios to test</h3>
-            <ul>
-              <li>Ask a general question before or after verifying (safety inspection rules, loaner vehicles, arrival time, confirmation emails, location changes).</li>
-              <li>Book a new service appointment: choose service type, region (<code>DE</code>, <code>US</code>, or <code>AU</code>), service center, date, and time slot.</li>
-              <li>Book a government-mandated vehicle safety inspection at a certified inspection center.</li>
-              <li>Check the status of existing scheduled appointments.</li>
-              <li>Reschedule an active appointment to a new date and available time slot.</li>
-              <li>Cancel an appointment and complete the interactive xApp confirmation.</li>
-              <li>Test multilingual voice recognition in English and Vietnamese.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <h4>Qwik Service</h4>
-          <p>Automated voice scheduling and safety inspection assistant powered by Cognigy.AI.</p>
-        </div>
-        <div>
-          <h4>Navigation</h4>
-          <a href="#how">How it works</a>
-          <a href="#policy">Policy at a glance</a>
-          <a href="#faq">FAQ</a>
-          <a href="#guide">Evaluator test guide</a>
-        </div>
-        <div>
-          <h4>Voice &amp; xApp</h4>
-          <a href="#top">Click-To-Call browser widget</a>
-          <span>English &amp; Tiếng Việt</span>
-        </div>
-      </div>
-      <div class="disclaimer">
-        Qwik Service is a fictional brand created for the Cognigy.AI Capstone project. No real
-        bookings, payments, or personal data are processed on this demo page.
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    // Dán Webchat Endpoint URL của bạn vào đây nếu có endpoint chat riêng (vd: https://webchat-jp1.nicecxone.com/...)
-    const COGNIGY_WEBCHAT_URL = "";
-
-    function triggerCognigyCall() {
-      const cognigyTrigger = document.querySelector(
-        "[data-cognigy-click-to-call], web-rtc-widget, .web-rtc-widget button, button[aria-label*='call' i], button[aria-label*='voice' i]"
-      );
-      if (cognigyTrigger) {
-        cognigyTrigger.click();
-      } else {
-        alert("Voice widget is loading. Please use the Cognigy Click-to-Call widget on the page and allow microphone access.");
-      }
-    }
-
-    function openCognigyChatbox() {
-      const statusEl = document.getElementById("chatbox-status");
-
-      if (window.initWebchat && COGNIGY_WEBCHAT_URL && !window.__qwikWebchatInitialized) {
-        window.initWebchat(COGNIGY_WEBCHAT_URL);
-        window.__qwikWebchatInitialized = true;
-      }
-
-      if (window.cognigyWebchat && typeof window.cognigyWebchat.open === "function") {
-        window.cognigyWebchat.open();
-        if (statusEl) statusEl.textContent = "Chat opened.";
-        return;
-      }
-
-      const chatTrigger = document.querySelector(
-        "[data-cognigy-webchat], .cognigy-webchat-toggle, #cognigy-webchat-widget button, cognigy-webchat button, button[aria-label*='chat' i]"
-      );
-
-      if (chatTrigger) {
-        chatTrigger.click();
-        if (statusEl) statusEl.textContent = "Opening chat...";
-      } else if (statusEl) {
-        statusEl.textContent = "Paste your Cognigy Webchat URL or embed snippet in the script at the bottom to open the live chatbox.";
-      }
-    }
-  </script>
-
-  <!-- Cognigy Click-to-Call Voice Widget -->
-  <script src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"></script>
-  <script>
-    addEventListener("load", () => {
-      if (window.initWebRTCWidget) {
-        window.initWebRTCWidget("https://cognigy-endpoint-jp1.nicecxone.com/1073784c489bedb02f7e02dbfb00ab146846afbe9c9959e80eaa9b1c5e7fda5a");
-      }
-    });
-  </script>
-
-  <!-- Nếu bạn có snippet Cognigy Webchat riêng (ví dụ webchat.js), hãy dán vào đây -->
-</body>
-</html>
+        For security, your session verifies identity with ANI,
