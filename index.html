@@ -104,13 +104,63 @@
     }
 
     .hero {
-      padding: 40px 0 28px;
+      padding: 24px 0 28px;
     }
 
     .breadcrumb {
       font-size: 0.84rem;
       color: var(--muted);
-      margin-bottom: 14px;
+      margin-top: 18px;
+      margin-bottom: 12px;
+    }
+
+    .updates-banner {
+      background: var(--card);
+      border: 1px solid #b7e4c7;
+      border-left: 4px solid var(--success-text);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 14px rgba(15, 76, 129, 0.05);
+    }
+
+    .updates-header {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .updates-badge {
+      background: var(--success-bg);
+      color: var(--success-text);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .updates-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .updates-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 8px 20px;
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .updates-list li {
+      line-height: 1.45;
     }
 
     .hero-grid {
@@ -581,6 +631,21 @@
   <main class="container">
     <div class="breadcrumb">Service &amp; Support &rsaquo; Appointments &amp; Safety Inspections</div>
 
+    <div class="updates-banner" aria-label="Post-review updates">
+      <div class="updates-header">
+        <span class="updates-badge">Post-Scorecard Updates · 2026-12-02</span>
+        <span class="updates-title">Key Fixes Implemented for Resubmission</span>
+      </div>
+      <ul class="updates-list">
+        <li><strong>xApp Session &amp; PIN Delivery:</strong> Cancellation uses <code>initAppSession</code>, Adaptive Card overlay, and a 6-character PIN (valid 5 minutes), supporting reopening and multiple cancellations in one session.</li>
+        <li><strong>Runtime ANI &amp; Phone Fallback:</strong> Reads runtime caller ANI automatically and falls back to asking the caller's phone number when ANI is missing or unmatched.</li>
+        <li><strong>Tool-Level Verification Gating:</strong> Transactional tools require verified identity; FAQs, language switching, and human escalation remain ungated.</li>
+        <li><strong>Mid-Call Language Switching:</strong> Switch seamlessly between English (<code>en-US</code>) and Vietnamese (<code>vi-VN</code>) mid-call while preserving verification state and session data.</li>
+        <li><strong>Human Escalation &amp; Retry Limits:</strong> Ungated <code>escalate_to_human</code> transfer on request, caller frustration, or after repeated failures (2+ failed attempts).</li>
+        <li><strong>Topic Confinement &amp; Error Handling:</strong> Politely declines out-of-scope requests, protects internal data, and provides clear spoken fallback messages on API errors.</li>
+      </ul>
+    </div>
+
     <section class="hero">
       <div class="hero-grid">
         <div>
@@ -777,7 +842,7 @@
               <li><strong>Ungated FAQ &amp; Topic Confinement:</strong> Ask about Nexora inspections, loaners, or arrival times before verifying; test an out-of-scope request to verify polite decline.</li>
               <li><strong>ID&amp;V Gate &amp; Phone Fallback:</strong> Test verification gating (transactions blocked until verified), runtime ANI or spoken phone fallback, and retry-limit handling after failed attempts.</li>
               <li><strong>Mid-Call Language Switch:</strong> Say <em>"Tiếng Việt"</em> or <em>"Switch to English"</em> mid-conversation and confirm verified state and session data are preserved.</li>
-              <li><strong>Book Service / Inspection:</strong> Choose service type (<code>Inspection</code> for Nexora), region (<code>DE</code>, <code>US</code>, <code>AU</code>), center, future date, and time slot.</li>
+              <li><strong>Book Service / Inspection:</strong> Choose service type (<code>Inspection</code> for Nexora), region (<code>DE</code>, <code>US</code>, or <code>AU</code>), center, future date, and time slot.</li>
               <li><strong>Check &amp; Reschedule:</strong> Check appointment status and reschedule an active appointment to a new date/slot.</li>
               <li><strong>xApp Cancel / Keep Flow:</strong> Cancel an appointment, verify the xApp Adaptive Card &amp; 6-char PIN, test both <em>Keep</em> and <em>Cancel</em>, and test cancelling a second appointment in the same session.</li>
               <li><strong>Human Escalation:</strong> Request a human advisor directly (ungated) or trigger escalation via frustration / repeated tool failures.</li>
